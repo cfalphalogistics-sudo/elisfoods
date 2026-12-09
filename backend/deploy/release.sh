@@ -78,6 +78,9 @@ as_site "if [ -d app ]; then (cd app && ${PHP} artisan down --retry=15 || true);
   fi
   ln -sfn ../storage/app/public public/storage   # relative, survives the app.new -> app rename
   ${PHP} artisan filament:assets
+  # CloudPanel's nginx serves *.js straight from disk, so Livewire's route-served
+  # script 404s (admin forms do nothing). Publish it to public/vendor/livewire.
+  ${PHP} artisan vendor:publish --tag=livewire:assets --force >/dev/null
   ${PHP} artisan optimize:clear >/dev/null
   ${PHP} artisan optimize
   ${PHP} artisan up"
