@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import FallbackImage from "@/components/FallbackImage";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCart, type CartItem } from "@/contexts/CartContext";
@@ -19,7 +19,7 @@ function CartLineItem({ item }: { item: CartItem }) {
   return (
     <div className="bg-surface rounded-2xl p-4 shadow-card flex gap-4">
       <div className="relative w-24 h-24 rounded-xl overflow-hidden shrink-0">
-        <Image src={item.image} alt={item.name} fill className="object-cover" />
+        <FallbackImage src={item.image} alt={item.name} fill className="object-cover" />
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-start justify-between gap-2">

@@ -14,7 +14,7 @@ const freezerPromoDefault: Promotion = {
   eyebrow: "Home Cooking Made Easy",
   headline: "Stock Your Freezer",
   body: "Skip the prep! Our vacuum-sealed marinated meats and pre-portioned frozen products are ready to cook whenever you are.",
-  image: "https://images.unsplash.com/photo-1607623814075-e51df1bd6567?auto=format&fit=crop&w=1200&q=80",
+  image: "https://images.unsplash.com/photo-1625144093498-bf62fca631c5?auto=format&fit=crop&w=1200&q=80",
   primary_label: "Shop Marinated Meat",
   primary_url: "/menu?category=marinated",
   secondary_label: "View Frozen Range",
@@ -66,6 +66,8 @@ export default function HomePage() {
   // same default copy that's hardcoded here and swap in the live version
   // after mount — same hydration-safe pattern as CartContext.
   const [freezerPromo, setFreezerPromo] = useState<Promotion>(freezerPromoDefault);
+  const [promoImageFailed, setPromoImageFailed] = useState(false);
+  useEffect(() => setPromoImageFailed(false), [freezerPromo.image]);
 
   useEffect(() => {
     const visited = sessionStorage.getItem("elis-splash-seen");
@@ -242,7 +244,7 @@ export default function HomePage() {
                 )}
               </div>
             </div>
-            {freezerPromo.image && (
+            {freezerPromo.image && !promoImageFailed && (
               <div className="flex-1 min-h-[400px] relative">
                 {/* Plain <img>, not next/image: this URL is admin-controlled
                     (Unsplash by default, or the backend's own storage host
@@ -252,6 +254,12 @@ export default function HomePage() {
                 <img
                   src={freezerPromo.image}
                   alt={freezerPromo.headline}
+                  // A dead photo hides the panel so the text card fills the row.
+                  onError={() => setPromoImageFailed(true)}
+                  ref={(img) => {
+                    // Static export: the photo may fail before hydration, so onError never fires.
+                    if (img && img.complete && img.naturalWidth === 0) setPromoImageFailed(true);
+                  }}
                   className="absolute inset-0 w-full h-full object-cover"
                 />
               </div>

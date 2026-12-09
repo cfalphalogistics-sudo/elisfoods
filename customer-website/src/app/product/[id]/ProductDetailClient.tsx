@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useMemo, useEffect } from "react";
-import Image from "next/image";
+import FallbackImage from "@/components/FallbackImage";
 import Link from "next/link";
 import { formatPrice, type Product, type AddOn } from "@/lib/data";
 import {
@@ -166,7 +166,7 @@ export default function ProductDetailClient({ product: initialProduct }: Props) 
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-gutter items-start">
         <div className="relative aspect-square rounded-3xl overflow-hidden shadow-card bg-surface">
-          <Image src={product.image} alt={product.name} fill className="object-cover" sizes="(max-width: 1024px) 100vw, 50vw" />
+          <FallbackImage src={product.image} alt={product.name} fill className="object-cover" sizes="(max-width: 1024px) 100vw, 50vw" />
           {product.badge && (
             <div className="absolute top-4 left-4 bg-primary text-white px-4 py-1 rounded-full font-label-bold text-label-sm">
               {product.badge}

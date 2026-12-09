@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
+import FallbackImage from "@/components/FallbackImage";
 import { formatPrice, type Product } from "@/lib/data";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/contexts/ToastContext";
@@ -38,7 +38,7 @@ export default function ProductCard({ product }: ProductCardProps) {
     <div className="product-card-hover group bg-surface rounded-2xl overflow-hidden shadow-card flex flex-col h-full relative">
       <Link href={href} className="relative block">
         <div className="relative aspect-[4/3] overflow-hidden">
-          <Image
+          <FallbackImage
             src={product.image}
             alt={product.name}
             fill

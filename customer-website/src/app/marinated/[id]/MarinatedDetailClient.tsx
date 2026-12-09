@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
-import Image from "next/image";
+import FallbackImage from "@/components/FallbackImage";
 import { formatPrice, type Product } from "@/lib/data";
 import {
   fetchProductReviews,
@@ -114,7 +114,7 @@ export default function MarinatedDetailClient({ product: initialProduct }: Props
     <main className="max-w-[1440px] mx-auto px-container-mobile md:px-container-desktop py-stack-md pb-32">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-gutter items-start">
         <div className="relative aspect-square rounded-3xl overflow-hidden shadow-card bg-surface">
-          <Image src={product.image} alt={product.name} fill className="object-cover" sizes="(max-width: 1024px) 100vw, 50vw" />
+          <FallbackImage src={product.image} alt={product.name} fill className="object-cover" sizes="(max-width: 1024px) 100vw, 50vw" />
           {product.badge && (
             <div className="absolute top-4 left-4 bg-primary text-white px-4 py-1 rounded-full font-label-bold text-label-sm">{product.badge}</div>
           )}

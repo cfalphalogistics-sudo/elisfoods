@@ -7,7 +7,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { formatPrice } from "@/lib/data";
 import { fetchDeliveryAreas, fetchStoreSettings } from "@/lib/services/storeService";
 import type { UserAddress } from "@/lib/services/authService";
-import Image from "next/image";
+import FallbackImage from "@/components/FallbackImage";
 import Link from "next/link";
 
 interface DeliveryArea {
@@ -296,7 +296,7 @@ function CheckoutContent() {
             {items.map((item) => (
               <div key={item.id} className="flex gap-3">
                 <div className="relative w-16 h-16 rounded-xl overflow-hidden shrink-0">
-                  <Image src={item.image} alt={item.name} fill className="object-cover" />
+                  <FallbackImage src={item.image} alt={item.name} fill className="object-cover" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="font-label-bold text-label-bold truncate">{item.name}</p>
