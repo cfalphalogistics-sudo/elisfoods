@@ -19,7 +19,7 @@ DOMAIN="${DOMAIN:-api.elisfoodsgh.com}"
 PHP="${PHP:-php8.4}"
 BASE="/home/${SITE_USER}/htdocs/${DOMAIN}"
 
-remote() { ssh -o BatchMode=yes "$SSH_ALIAS" "$@"; }
+remote() { ssh -o BatchMode=yes -o ServerAliveInterval=10 -o ServerAliveCountMax=3 "$SSH_ALIAS" "$@"; }
 as_site() { remote "sudo -u ${SITE_USER} -H bash -lc $(printf '%q' "set -euo pipefail; cd ${BASE}; $1")"; }
 
 if [ "${1:-}" = "rollback" ]; then

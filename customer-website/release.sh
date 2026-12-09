@@ -10,7 +10,7 @@ SITE_USER="${SITE_USER:-elisfoodsgh}"
 DOMAIN="${DOMAIN:-elisfoodsgh.com}"
 # htdocs/<domain> is a symlink to site/, so swapping site dirs switches the live shop.
 BASE="/home/${SITE_USER}/htdocs"
-remote() { ssh -o BatchMode=yes "$SSH_ALIAS" "$@"; }
+remote() { ssh -o BatchMode=yes -o ServerAliveInterval=10 -o ServerAliveCountMax=3 "$SSH_ALIAS" "$@"; }
 as_site() { remote "sudo -u ${SITE_USER} -H bash -c $(printf '%q' "set -euo pipefail; cd ${BASE}; $1")"; }
 
 if [ "${1:-}" = "rollback" ]; then
