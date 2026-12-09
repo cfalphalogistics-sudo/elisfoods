@@ -12,6 +12,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section as FormSection;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
@@ -54,23 +55,29 @@ class PromotionResource extends Resource
                     ->schema([
                         TextInput::make('eyebrow')
                             ->label('Eyebrow (small label above the headline)')
-                            ->maxLength(60),
+                            ->maxLength(60)
+                            ->hidden(fn (Get $get) => self::isHero($get)),
                         TextInput::make('headline')
                             ->required()
-                            ->maxLength(120),
+                            ->maxLength(120)
+                            ->hidden(fn (Get $get) => self::isHero($get)),
                         Textarea::make('body')
                             ->label('Body text')
                             ->rows(3)
-                            ->maxLength(300),
+                            ->maxLength(300)
+                            ->hidden(fn (Get $get) => self::isHero($get)),
                         FileUpload::make('image')
                             ->disk('public')
                             ->image()
                             ->directory('promotions')
-                            ->maxSize(2048)
-                            ->helperText('Optional. Only used by banners with a background image.'),
+                            ->maxSize(5120)
+                            ->helperText(fn (Get $get) => self::isHero($get)
+                                ? 'Large photo behind the homepage headline. Use a wide landscape photo (at least 1600px wide, max 5 MB); the left side is faded behind the text, so keep the food on the right.'
+                                : 'Optional. Only used by banners with a background image.'),
                     ]),
 
                 FormSection::make('Buttons')
+                    ->hidden(fn (Get $get) => self::isHero($get))
                     ->schema([
                         TextInput::make('primary_label')
                             ->label('Primary button label'),
@@ -84,6 +91,12 @@ class PromotionResource extends Resource
                     ])
                     ->columns(2),
             ]);
+    }
+
+    /** The homepage hero only uses its image; its text lives in the site itself. */
+    private static function isHero(Get $get): bool
+    {
+        return $get('slot') === 'homepage_hero';
     }
 
     public static function table(Table $table): Table

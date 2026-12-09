@@ -361,6 +361,12 @@ class DatabaseSeeder extends Seeder
             }
         }
 
+        Promotion::firstOrCreate(['slot' => 'homepage_hero'], [
+            'headline' => 'Homepage hero image',
+            'image' => 'https://images.unsplash.com/photo-1742936401708-dd1b132f06db?auto=format&fit=crop&w=1600&q=80',
+            'is_active' => true,
+        ]);
+
         Promotion::firstOrCreate(['slot' => 'homepage_freezer'], [
             'eyebrow' => 'Home Cooking Made Easy',
             'headline' => 'Stock Your Freezer',

@@ -9,6 +9,11 @@ import ProductCard from "@/components/ProductCard";
 import type { Product } from "@/lib/data";
 import { useStoreSettings } from "@/contexts/StoreSettingsContext";
 
+// Shown when no hero photo is set in Admin → Promotions (slot "homepage_hero"),
+// or when the uploaded one fails to load.
+const HERO_IMAGE_DEFAULT =
+  "https://images.unsplash.com/photo-1742936401708-dd1b132f06db?auto=format&fit=crop&w=1600&q=80";
+
 const freezerPromoDefault: Promotion = {
   slot: "homepage_freezer",
   eyebrow: "Home Cooking Made Easy",
@@ -67,6 +72,8 @@ export default function HomePage() {
   // after mount — same hydration-safe pattern as CartContext.
   const [freezerPromo, setFreezerPromo] = useState<Promotion>(freezerPromoDefault);
   const [promoImageFailed, setPromoImageFailed] = useState(false);
+  // null until promotions load, so a custom hero photo doesn't flash the default first.
+  const [heroImage, setHeroImage] = useState<string | null>(null);
   useEffect(() => setPromoImageFailed(false), [freezerPromo.image]);
 
   useEffect(() => {
@@ -89,6 +96,7 @@ export default function HomePage() {
       setProducts(productsData);
       setCategories(categoriesData);
       if (promotions.homepage_freezer) setFreezerPromo(promotions.homepage_freezer);
+      setHeroImage(promotions.homepage_hero?.image || HERO_IMAGE_DEFAULT);
     };
     loadData();
   }, []);
@@ -139,13 +147,16 @@ export default function HomePage() {
 
         <section className="relative min-h-[720px] flex items-center px-container-mobile md:px-container-desktop py-stack-lg overflow-hidden">
           <div className="absolute inset-0 z-0">
-            <Image
-              src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1600&q=80"
-              alt="Delicious fried Ghanaian food spread"
-              fill
-              priority
-              className="object-cover"
-            />
+            {heroImage && (
+              <Image
+                src={heroImage}
+                alt="Freshly fried food from Eli's Food"
+                fill
+                priority
+                className="object-cover"
+                onError={() => setHeroImage((current) => (current === HERO_IMAGE_DEFAULT ? current : HERO_IMAGE_DEFAULT))}
+              />
+            )}
             <div className="absolute inset-0 bg-gradient-to-r from-surface via-surface/80 to-transparent" />
           </div>
           <div className="relative z-10 max-w-2xl space-y-stack-md">
