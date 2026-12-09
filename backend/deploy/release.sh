@@ -76,7 +76,7 @@ as_site "if [ -d app ]; then (cd app && ${PHP} artisan down --retry=15 || true);
   if ! ${PHP} artisan tinker --execute='exit(\App\Models\User::where(\"email\",\"admin@elisfood.com\")->exists() ? 0 : 1);' >/dev/null 2>&1; then
     echo 'First deploy: seeding menu data and admin user'; ${PHP} artisan db:seed --force
   fi
-  ${PHP} artisan storage:link --relative --force
+  ln -sfn ../storage/app/public public/storage   # relative, survives the app.new -> app rename
   ${PHP} artisan filament:assets
   ${PHP} artisan optimize:clear >/dev/null
   ${PHP} artisan optimize
