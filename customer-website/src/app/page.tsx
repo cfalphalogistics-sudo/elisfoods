@@ -74,6 +74,8 @@ export default function HomePage() {
   const [promoImageFailed, setPromoImageFailed] = useState(false);
   // null until promotions load, so a custom hero photo doesn't flash the default first.
   const [heroImage, setHeroImage] = useState<string | null>(null);
+  const onHeroImageError = () =>
+    setHeroImage((current) => (current === HERO_IMAGE_DEFAULT ? current : HERO_IMAGE_DEFAULT));
   useEffect(() => setPromoImageFailed(false), [freezerPromo.image]);
 
   useEffect(() => {
@@ -145,21 +147,38 @@ export default function HomePage() {
       <div>
         <StoreBanner />
 
-        <section className="relative min-h-[720px] flex items-center px-container-mobile md:px-container-desktop py-stack-lg overflow-hidden">
-          <div className="absolute inset-0 z-0">
+        <section className="relative md:min-h-[720px] flex items-center px-container-mobile md:px-container-desktop py-stack-md md:py-stack-lg overflow-hidden">
+          {/* Desktop: photo fills the section; the fade sits only behind the text
+              column so the food stays vivid on the right. */}
+          <div className="absolute inset-0 z-0 hidden md:block">
             {heroImage && (
               <Image
                 src={heroImage}
                 alt="Freshly fried food from Eli's Food"
                 fill
                 priority
-                className="object-cover"
-                onError={() => setHeroImage((current) => (current === HERO_IMAGE_DEFAULT ? current : HERO_IMAGE_DEFAULT))}
+                sizes="100vw"
+                className="object-cover saturate-[1.15]"
+                onError={onHeroImageError}
               />
             )}
-            <div className="absolute inset-0 bg-gradient-to-r from-surface via-surface/80 to-transparent" />
+            <div className="absolute inset-0 bg-[linear-gradient(to_right,#fcf9f8_0%,rgba(252,249,248,0.95)_38%,rgba(252,249,248,0.55)_52%,rgba(252,249,248,0)_68%)]" />
           </div>
           <div className="relative z-10 max-w-2xl space-y-stack-md">
+            {/* Phones: text spans the screen, so show the photo as its own card instead of behind the words. */}
+            {heroImage && (
+              <div className="md:hidden relative h-56 rounded-3xl overflow-hidden shadow-card">
+                <Image
+                  src={heroImage}
+                  alt="Freshly fried food from Eli's Food"
+                  fill
+                  priority
+                  sizes="100vw"
+                  className="object-cover saturate-[1.15]"
+                  onError={onHeroImageError}
+                />
+              </div>
+            )}
             <span className="inline-block px-4 py-1 bg-primary-container text-on-primary-container rounded-full font-label-bold text-label-bold">
               Premium Delivery in Accra & Tema
             </span>
