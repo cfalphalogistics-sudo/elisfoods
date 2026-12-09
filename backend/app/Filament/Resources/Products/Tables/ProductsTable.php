@@ -24,6 +24,7 @@ class ProductsTable
                 Stack::make([
                     Split::make([
                         ImageColumn::make('image')
+                            ->disk('public')
                             ->square()
                             ->grow(false),
                         Stack::make([

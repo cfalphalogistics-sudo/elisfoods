@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -23,6 +24,18 @@ class Product extends Model
         'is_featured' => 'boolean',
         'options' => 'array',
     ];
+
+    /** Absolute image URL for the shop; `image` stays the raw path Filament edits. */
+    protected $appends = ['image_url'];
+
+    protected function imageUrl(): Attribute
+    {
+        return Attribute::make(
+            get: fn () => $this->image
+                ? (str_starts_with($this->image, 'http') ? $this->image : asset('storage/'.$this->image))
+                : null,
+        );
+    }
 
     public function category(): BelongsTo
     {

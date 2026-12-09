@@ -54,7 +54,15 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
-    'frontend_url' => env('FRONTEND_URL', 'http://localhost:3000'),
+    // FRONTEND_URL may list several origins (for CORS); links use the first.
+    // Only these may set X-Forwarded-* (CloudPanel's local Nginx/Varnish).
+    // Never '*': anyone could spoof their IP and dodge per-IP rate limits.
+    'trusted_proxies' => array_values(array_filter(array_map('trim', explode(',', (string) env('TRUSTED_PROXIES', '127.0.0.1,::1'))))),
+
+    // Initial admin password used by the seeder (admin@elisfood.com).
+    'admin_password' => env('ADMIN_PASSWORD'),
+
+    'frontend_url' => trim(explode(',', (string) env('FRONTEND_URL', 'http://localhost:3000'))[0]),
 
     /*
     |--------------------------------------------------------------------------

@@ -92,6 +92,7 @@ class ProductForm
                 Section::make('Media & descriptions')
                     ->schema([
                         FileUpload::make('image')
+                            ->disk('public')
                             ->image()
                             ->directory('products')
                             ->maxSize(2048)

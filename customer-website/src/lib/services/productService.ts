@@ -112,6 +112,7 @@ interface ApiProduct {
   price: number;
   compare_price: number | null;
   image: string;
+  image_url?: string | null;
   type: "prepared" | "marinated" | "frozen" | "combo";
   prep_time: number | null;
   rating: number;
@@ -141,7 +142,7 @@ function normalizeProduct(p: ApiProduct): Product {
     category: p.category?.slug || String(p.category_id),
     price: normalizePrice(p.price),
     comparePrice: p.compare_price ? normalizePrice(p.compare_price) : undefined,
-    image: p.image,
+    image: p.image_url || p.image,
     type: p.type,
     prepTime: p.prep_time ? `${p.prep_time} min` : "—",
     available: p.available,

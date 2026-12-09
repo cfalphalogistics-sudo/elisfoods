@@ -17,22 +17,22 @@ use Illuminate\Support\Facades\Route;
 
 // Public Auth routes
 Route::post('/auth/send-otp', [AuthController::class, 'sendOtp']);
-Route::post('/auth/verify-otp', [AuthController::class, 'verifyOtp']);
+Route::post('/auth/verify-otp', [AuthController::class, 'verifyOtp'])->middleware('throttle:10,1');
 
 // Public Catalog & Store routes
 Route::get('/products', [ProductController::class, 'index']);
 Route::get('/products/{slug}', [ProductController::class, 'show']);
 Route::get('/products/{product}/reviews', [ProductReviewController::class, 'index']);
-Route::post('/products/{product}/reviews', [ProductReviewController::class, 'store']);
+Route::post('/products/{product}/reviews', [ProductReviewController::class, 'store'])->middleware('throttle:5,1');
 Route::get('/categories', [CategoryController::class, 'index']);
 Route::get('/add-ons', [AddOnController::class, 'index']);
 Route::get('/delivery-areas', [DeliveryAreaController::class, 'index']);
 Route::get('/store-settings', [StoreSettingController::class, 'index']);
 Route::get('/promotions', [PromotionController::class, 'index']);
-Route::get('/coupons/{code}', [CouponController::class, 'show']);
-Route::post('/coupons/validate', [CouponController::class, 'validateCoupon']);
-Route::post('/orders', [OrderController::class, 'store']);
-Route::get('/orders/{reference}', [OrderController::class, 'show']);
+Route::get('/coupons/{code}', [CouponController::class, 'show'])->middleware('throttle:20,1');
+Route::post('/coupons/validate', [CouponController::class, 'validateCoupon'])->middleware('throttle:20,1');
+Route::post('/orders', [OrderController::class, 'store'])->middleware('throttle:10,1');
+Route::get('/orders/{reference}', [OrderController::class, 'show'])->middleware('throttle:30,1');
 
 // Authenticated User routes
 Route::middleware('auth:sanctum')->group(function () {

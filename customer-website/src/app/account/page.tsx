@@ -571,7 +571,7 @@ export default function AccountPage() {
                             addItem({
                               productId: String(prod.id),
                               name: prod.name,
-                              image: prod.image || "/logo.png",
+                              image: prod.image_url || prod.image || "/logo.png",
                               price: prod.price,
                               quantity: 1,
                               addOns: [],

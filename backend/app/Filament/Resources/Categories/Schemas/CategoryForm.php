@@ -30,6 +30,7 @@ class CategoryForm
                     ->placeholder('e.g. local_dining')
                     ->hint('Material Symbols icon name used by the frontend'),
                 FileUpload::make('image')
+                    ->disk('public')
                     ->label('Icon image')
                     ->image()
                     ->directory('categories')

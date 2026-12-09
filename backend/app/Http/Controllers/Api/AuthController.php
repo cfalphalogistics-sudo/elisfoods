@@ -106,6 +106,17 @@ class AuthController extends Controller
         $formattedPhone = SmsOnlineGhService::formatPhone($request->input('phone'));
         $otpCode = trim($request->input('otp'));
 
+        // Brute-force guard: 5 wrong codes per phone per 15 minutes. After that
+        // every outstanding code for the phone is burned and a new one is needed.
+        $verifyKey = 'verify-otp-phone:' . $formattedPhone;
+        if (RateLimiter::tooManyAttempts($verifyKey, 5)) {
+            $seconds = RateLimiter::availableIn($verifyKey);
+            return response()->json([
+                'success' => false,
+                'message' => 'Too many incorrect codes. Please try again in ' . ceil($seconds / 60) . ' minute(s).',
+            ], 429);
+        }
+
         $otpRecord = Otp::where('phone', $formattedPhone)
             ->where('otp', $otpCode)
             ->where('verified', false)
@@ -114,6 +125,12 @@ class AuthController extends Controller
             ->first();
 
         if (! $otpRecord) {
+            RateLimiter::hit($verifyKey, 900);
+
+            if (RateLimiter::tooManyAttempts($verifyKey, 5)) {
+                Otp::where('phone', $formattedPhone)->where('verified', false)->update(['verified' => true]);
+            }
+
             return response()->json([
                 'success' => false,
                 'message' => 'Invalid or expired verification code. Please request a new one.',
@@ -121,6 +138,7 @@ class AuthController extends Controller
         }
 
         $otpRecord->update(['verified' => true]);
+        RateLimiter::clear($verifyKey);
 
         // Clear phone rate limiter on successful verification
         RateLimiter::clear('send-otp-phone:' . $formattedPhone);

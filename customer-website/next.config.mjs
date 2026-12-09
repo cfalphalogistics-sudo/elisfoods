@@ -1,6 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: "export",
+  // Export each page as <route>/index.html so plain nginx serves /menu, /track, etc.
+  trailingSlash: true,
   distDir: "dist",
   images: {
     unoptimized: true,

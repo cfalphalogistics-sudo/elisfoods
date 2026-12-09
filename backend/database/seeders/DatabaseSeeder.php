@@ -16,6 +16,7 @@ use App\Models\Variation;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
@@ -23,13 +24,7 @@ class DatabaseSeeder extends Seeder
 
     public function run(): void
     {
-        User::firstOrCreate(
-            ['email' => 'admin@elisfood.com'],
-            [
-                'name' => 'Admin User',
-                'password' => Hash::make('password'),
-            ]
-        );
+        $this->seedAdmin();
 
         $categories = [
             ['name' => 'All Dishes', 'slug' => 'all', 'icon' => 'restaurant_menu', 'sort_order' => 0],
@@ -125,7 +120,10 @@ class DatabaseSeeder extends Seeder
         }
 
         $this->seedProducts();
-        $this->seedOrders();
+        // Never put a fake "John Doe" order into the live database.
+        if (! app()->isProduction()) {
+            $this->seedOrders();
+        }
     }
 
     private function seedOrders(): void
@@ -382,5 +380,40 @@ class DatabaseSeeder extends Seeder
             'primary_url' => '/menu',
             'is_active' => true,
         ]);
+    }
+
+    /**
+     * Create the store admin. The password comes from ADMIN_PASSWORD; if it is
+     * not set, a random one is generated and printed once to the console.
+     */
+    private function seedAdmin(): void
+    {
+        $admin = User::where('email', 'admin@elisfood.com')->first();
+
+        if ($admin) {
+            $admin->forceFill(['is_admin' => true])->save();
+
+            return;
+        }
+
+        $password = config('app.admin_password');
+        $generated = false;
+
+        if (! is_string($password) || strlen($password) < 12) {
+            $password = Str::password(20);
+            $generated = true;
+        }
+
+        User::forceCreate([
+            'name' => 'Admin User',
+            'email' => 'admin@elisfood.com',
+            'password' => Hash::make($password),
+            'is_admin' => true,
+        ]);
+
+        if ($generated && $this->command) {
+            $this->command->warn('ADMIN_PASSWORD not set (or under 12 chars). Generated admin password: '.$password);
+            $this->command->warn('Log in as admin@elisfood.com and change it from the admin panel.');
+        }
     }
 }

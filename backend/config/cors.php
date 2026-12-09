@@ -19,7 +19,11 @@ return [
 
     'allowed_methods' => ['*'],
 
-    'allowed_origins' => [env('FRONTEND_URL', 'http://localhost:3000')],
+    // Comma-separated, e.g. "https://elisfoodsgh.com,https://www.elisfoodsgh.com".
+    'allowed_origins' => array_values(array_filter(array_map(
+        fn ($origin) => rtrim(trim($origin), '/'),
+        explode(',', (string) env('FRONTEND_URL', 'http://localhost:3000'))
+    ))),
 
     'allowed_origins_patterns' => [],
 

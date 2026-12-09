@@ -21,6 +21,7 @@ export interface UserFavourite {
     slug: string;
     price: number;
     image: string;
+    image_url?: string | null;
   };
 }
 

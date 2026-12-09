@@ -61,7 +61,8 @@ class OrderTest extends TestCase
 
         $this->assertDatabaseHas('orders', [
             'customer_name' => 'John Doe',
-            'phone' => '0249875848',
+            // Phones are normalised to international format on save.
+            'phone' => '233249875848',
             'total' => 19500,
         ]);
     }

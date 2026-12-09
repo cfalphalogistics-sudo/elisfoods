@@ -63,6 +63,7 @@ class PromotionResource extends Resource
                             ->rows(3)
                             ->maxLength(300),
                         FileUpload::make('image')
+                            ->disk('public')
                             ->image()
                             ->directory('promotions')
                             ->maxSize(2048)
@@ -93,6 +94,7 @@ class PromotionResource extends Resource
                     ->badge()
                     ->color('gray'),
                 ImageColumn::make('image')
+                    ->disk('public')
                     ->square(),
                 TextColumn::make('headline')
                     ->weight('bold')

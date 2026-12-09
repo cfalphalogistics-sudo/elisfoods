@@ -165,7 +165,25 @@ class OrderController extends Controller
     public function show(string $reference): JsonResponse
     {
         $order = Order::with('items')->where('reference', $reference)->firstOrFail();
-        return response()->json($order);
+
+        // References are short and guessable, so anyone who isn't the signed-in
+        // owner only gets status and items — never contact details or address.
+        $viewer = auth('sanctum')->user();
+        if ($viewer && $order->user_id && $viewer->id === $order->user_id) {
+            return response()->json($order);
+        }
+
+        $firstName = trim(strtok((string) $order->customer_name, ' ') ?: '');
+        $phone = (string) $order->phone;
+
+        $public = $order->toArray();
+        $public['customer_name'] = $firstName;
+        $public['phone'] = $phone === '' ? '' : str_repeat('*', max(0, strlen($phone) - 3)).substr($phone, -3);
+        foreach (['user_id', 'alt_phone', 'email', 'address', 'ghana_post_gps', 'landmark', 'delivery_instructions', 'notes'] as $field) {
+            $public[$field] = null;
+        }
+
+        return response()->json($public);
     }
 
     private function generateReference(): string

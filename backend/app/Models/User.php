@@ -35,6 +35,7 @@ class User extends Authenticatable implements FilamentUser
             'email_verified_at' => 'datetime',
             'phone_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_admin' => 'boolean',
         ];
     }
 
@@ -55,6 +56,8 @@ class User extends Authenticatable implements FilamentUser
 
     public function canAccessPanel(Panel $panel): bool
     {
-        return true;
+        // Only staff accounts may open the Filament admin panel. Customers sign
+        // in by SMS OTP and must never reach it, even if they somehow get a password.
+        return (bool) $this->is_admin;
     }
 }
