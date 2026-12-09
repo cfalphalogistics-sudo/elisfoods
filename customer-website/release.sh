@@ -23,7 +23,7 @@ npm run build:vps
 grep -rqs "api.elisfoodsgh.com" dist/_next/static || { echo "Build does not point at api.elisfoodsgh.com, aborting." >&2; exit 1; }
 
 as_site "rm -rf site.new && mkdir -p site.new backups && if [ -d site ]; then tar -czf backups/site-\$(date +%Y%m%d-%H%M%S).tgz site; fi"
-tar -C dist -cz . | remote "sudo -u ${SITE_USER} tar -xz -C ${BASE}/site.new"
+COPYFILE_DISABLE=1 tar --no-xattrs -C dist -cz . | remote "sudo -u ${SITE_USER} tar -xz -C ${BASE}/site.new"
 as_site "test -f site.new/index.html && rm -rf site.old && { [ -d site ] && mv site site.old || true; } && mv site.new site"
 
 remote "for p in / /menu /track; do printf '%-8s %s\n' \"\$p\" \"\$(curl -sk -o /dev/null -w '%{http_code}' --resolve ${DOMAIN}:443:127.0.0.1 https://${DOMAIN}\$p)\"; done"
