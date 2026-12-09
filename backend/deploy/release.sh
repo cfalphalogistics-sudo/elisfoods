@@ -64,7 +64,7 @@ as_site "cd app.new
   composer install --no-dev --optimize-autoloader --no-interaction --quiet
   npm ci --no-audit --no-fund --silent && npm run build --silent && rm -rf node_modules
   ${PHP} artisan --version
-  ${PHP} artisan migrate:status >/dev/null && echo 'db connection ok'"
+  ${PHP} artisan tinker --execute='DB::connection()->getPdo(); echo \"db connection ok\".PHP_EOL;'"
 
 echo "==> Swap in (brief maintenance window)"
 as_site "if [ -d app ]; then (cd app && ${PHP} artisan down --retry=15 || true); fi
