@@ -33,7 +33,8 @@ function MenuContent() {
   const initialCategory = searchParams.get("category") || "all";
   const [activeCategory, setActiveCategory] = useState(initialCategory);
   const [search, setSearch] = useState("");
-  const [priceRange, setPriceRange] = useState(500);
+  // null = no price limit. A fixed default would hide anything priced above it.
+  const [priceRange, setPriceRange] = useState<number | null>(null);
   const [inStockOnly, setInStockOnly] = useState(true);
   const [productType, setProductType] = useState<string>("all");
   const [sort, setSort] = useState<"popular" | "price-asc" | "price-desc" | "newest">("popular");
@@ -67,7 +68,7 @@ function MenuContent() {
       const categorySlug = typeof p.category === "string" ? p.category : categoryObj?.slug;
       if (activeCategory !== "all" && categorySlug !== activeCategory) return false;
       if (search && !p.name.toLowerCase().includes(search.toLowerCase())) return false;
-      if (p.price > priceRange) return false;
+      if (priceRange !== null && p.price > priceRange) return false;
       if (inStockOnly && !p.available) return false;
       if (productType !== "all") {
         if (productType === "ready" && (p.type === "marinated" || p.type === "frozen")) return false;
@@ -84,6 +85,7 @@ function MenuContent() {
     return result;
   }, [activeCategory, search, priceRange, inStockOnly, productType, sort, products]);
 
+  const highestPrice = Math.ceil(Math.max(500, ...products.map((p) => p.price)));
   const paginated = filtered.slice(0, visibleCount);
   const hasMore = filtered.length > visibleCount;
 
@@ -147,7 +149,7 @@ function MenuContent() {
               <h3 className="font-heading text-headline-md">Filters</h3>
               <button
                 onClick={() => {
-                  setPriceRange(500);
+                  setPriceRange(null);
                   setInStockOnly(true);
                   setProductType("all");
                 }}
@@ -162,14 +164,17 @@ function MenuContent() {
               <input
                 type="range"
                 min={10}
-                max={500}
-                value={priceRange}
-                onChange={(e) => setPriceRange(Number(e.target.value))}
+                max={highestPrice}
+                value={priceRange ?? highestPrice}
+                onChange={(e) => {
+                  const value = Number(e.target.value);
+                  setPriceRange(value >= highestPrice ? null : value);
+                }}
                 className="w-full accent-primary h-2 bg-outline-variant rounded-lg appearance-none cursor-pointer"
               />
               <div className="flex justify-between text-on-surface-variant font-label-sm text-label-sm mt-2">
                 <span>₵10</span>
-                <span>₵{priceRange}+</span>
+                <span>{priceRange === null ? "Any price" : `Up to ₵${priceRange}`}</span>
               </div>
             </div>
 

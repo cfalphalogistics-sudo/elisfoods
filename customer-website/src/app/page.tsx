@@ -103,7 +103,8 @@ export default function HomePage() {
     loadData();
   }, []);
 
-  const popular = products.filter((p) => ["fried-turkey-jollof", "crispy-fried-turkey", "fried-shrimp", "family-turkey-pack"].includes(p.slug));
+  // The API returns products marked "Featured" in the admin first, then by rating.
+  const popular = products.slice(0, 8);
   const combos = products.filter((p) => p.type === "combo");
 
   return (

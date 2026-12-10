@@ -156,7 +156,8 @@ function normalizeProduct(p: ApiProduct): Product {
 
 export async function fetchProducts(): Promise<Product[]> {
   try {
-    const res = await fetch(`${API_BASE}/api/products`, {
+    // The API pages at 20 by default; the shop filters client-side, so fetch them all.
+    const res = await fetch(`${API_BASE}/api/products?per_page=200`, {
       headers: { Accept: "application/json" },
     });
     if (!res.ok) throw new Error(`API error: ${res.status}`);
