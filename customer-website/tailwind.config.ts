@@ -87,9 +87,11 @@ const config: Config = {
       },
       animation: {
         "spin-soft": "spin 3s linear infinite",
+        settle: "settle 1.4s cubic-bezier(0.2,0.7,0.2,1) both",
         float: "subtle-float 3s ease-in-out infinite",
       },
       keyframes: {
+        settle: { from: { transform: "scale(1.06)" }, to: { transform: "none" } },
         "subtle-float": {
           "0%, 100%": { transform: "translateY(0)" },
           "50%": { transform: "translateY(-5px)" },

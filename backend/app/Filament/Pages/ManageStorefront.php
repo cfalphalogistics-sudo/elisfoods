@@ -110,11 +110,11 @@ class ManageStorefront extends Page
                 ->schema([
                     TextInput::make('eyebrow')->label('Small label')->maxLength(60)->columnSpanFull(),
                     TextInput::make('headline_start')->label('Headline, line 1')->required()->maxLength(60),
-                    TextInput::make('headline_highlight')->label('Line 2 (in red)')->maxLength(60),
+                    TextInput::make('headline_highlight')->label('Line 2 (in gold)')->maxLength(60),
                     TextInput::make('headline_end')->label('Line 3')->maxLength(60),
                     Textarea::make('body')->label('Text under the headline')->rows(2)->maxLength(300)->columnSpanFull(),
                     $this->photo('image', 'Photo')
-                        ->helperText('A wide landscape photo works best (at least 1600px wide, max 5 MB). Keep the food on the right, the words sit on the left. Leave empty for the standard photo.'),
+                        ->helperText('A wide landscape photo works best (at least 1600px wide, max 5 MB). Keep the food on the right: white words sit over the left side, which is darkened so they stay readable. Leave empty for the standard photo.'),
                     ...$this->buttonFields(),
                     $this->links('links', 'Quick links under the buttons'),
                 ]),

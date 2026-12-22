@@ -50,67 +50,63 @@ function Hero() {
   // A photo that won't load falls back to the standard one.
   const [failedImage, setFailedImage] = useState<string | null>(null);
   const image = failedImage === hero.image ? storefrontDefaults.home.hero.image : hero.image;
-  const photo = (
-    <Image
-      src={image}
-      alt=""
-      fill
-      priority
-      sizes="100vw"
-      className="object-cover saturate-[1.15]"
-      onError={() => setFailedImage(hero.image)}
-    />
-  );
 
   return (
-    <section className="relative overflow-hidden">
-      {/* Computers: the photo fills the section and fades out behind the words. */}
-      <div className="absolute inset-0 hidden md:block">
-        {photo}
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#fcf9f8_0%,rgba(252,249,248,0.96)_44%,rgba(252,249,248,0.7)_56%,rgba(252,249,248,0)_78%)]" />
+    // The photo fades into the dark side the words sit on,
+    // which keeps them readable over any photo the owner uploads.
+    <section className="relative isolate overflow-hidden bg-[#1c0b06] text-white flex flex-col min-h-[clamp(440px,calc(100svh-215px),620px)] md:min-h-[clamp(560px,calc(100svh-140px),760px)]">
+      {/* The photo sits clear of the words: right side on computers, top on phones. */}
+      <div className="absolute -z-10 inset-x-0 top-0 h-[54%] md:h-auto md:bottom-0 md:left-[34%]">
+        <div className="absolute inset-0 overflow-hidden">
+          <Image
+            src={image}
+            alt=""
+            fill
+            priority
+            sizes="(max-width: 768px) 100vw, 66vw"
+            className="object-cover object-[50%_75%] md:object-center animate-settle"
+            onError={() => setFailedImage(hero.image)}
+          />
+        </div>
+        {/* Slightly larger than the photo, so no hairline shows at its edge. */}
+        <div className="absolute -inset-0.5 bg-[linear-gradient(to_top,#1c0b06_1%,rgba(28,11,6,0.7)_30%,rgba(28,11,6,0)_70%)] md:bg-[linear-gradient(to_right,#1c0b06_1%,rgba(28,11,6,0.72)_26%,rgba(28,11,6,0.08)_62%)]" />
       </div>
-      <div className="relative max-w-[1440px] mx-auto md:min-h-[600px] flex items-center px-container-mobile md:px-10 lg:px-container-desktop pt-4 pb-6 md:py-stack-lg">
-        <div className="w-full md:w-[56%] space-y-4 md:space-y-stack-md">
-          {/* Phones: the photo gets its own card, short enough to keep the button on screen. */}
-          <div className="md:hidden relative h-40 rounded-3xl overflow-hidden shadow-card">{photo}</div>
-          {hero.eyebrow && (
-            <span className="inline-block px-4 py-1 bg-primary text-on-primary rounded-full font-label-bold text-label-sm md:text-label-bold">
-              {hero.eyebrow}
-            </span>
+
+      <div className="flex-1 w-full max-w-[1440px] mx-auto flex flex-col justify-end md:justify-center px-container-mobile md:px-10 lg:px-container-desktop pt-24 pb-6 md:py-16">
+        {hero.eyebrow && <p className="font-label-bold text-label-bold md:text-body-md !font-semibold text-secondary-container mb-3 md:mb-5">{hero.eyebrow}</p>}
+        <h1 className="font-heading font-extrabold tracking-[-0.035em] text-[clamp(30px,9.2vw,48px)] md:text-[clamp(48px,5.8vw,86px)] leading-[1.02] text-balance">
+          <span className="block">{hero.headline_start}</span>
+          {hero.headline_highlight && <span className="block text-secondary-container">{hero.headline_highlight}</span>}
+          {hero.headline_end && <span className="block">{hero.headline_end}</span>}
+        </h1>
+        {hero.body && <p className="mt-4 md:mt-6 text-body-md md:text-body-lg text-white/85 max-w-[46ch]">{hero.body}</p>}
+        <div className="mt-6 md:mt-9 flex gap-3 md:gap-4">
+          {hero.primary_label && hero.primary_url && (
+            <SiteLink href={hero.primary_url} className="flex-1 md:flex-none whitespace-nowrap px-5 md:px-10 py-3.5 md:py-4 bg-primary-container text-white rounded-full font-label-bold text-body-md !font-bold hover:bg-primary transition-colors flex items-center justify-center gap-2 focus-visible:outline-white">
+              {hero.primary_label} <span className="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+            </SiteLink>
           )}
-          <h1 className="font-heading font-extrabold tracking-tight text-[34px] leading-[1.12] md:text-[40px] lg:text-headline-xl text-on-background">
-            {hero.headline_start}
-            {hero.headline_highlight && <span className="block text-primary">{hero.headline_highlight}</span>}
-            {hero.headline_end && <span className="block">{hero.headline_end}</span>}
-          </h1>
-          {hero.body && <p className="text-body-md md:text-body-lg text-on-surface-variant max-w-lg">{hero.body}</p>}
-          <div className="flex gap-3 md:gap-4 md:pt-2">
-            {hero.primary_label && hero.primary_url && (
-              <SiteLink href={hero.primary_url} className="flex-1 md:flex-none px-6 md:px-8 py-3.5 md:py-4 bg-primary text-on-primary rounded-full font-label-bold text-label-bold shadow-lg hover:bg-primary/90 transition-all flex items-center justify-center gap-2">
-                {hero.primary_label} <span className="material-symbols-outlined">arrow_forward</span>
-              </SiteLink>
-            )}
-            {hero.secondary_label && hero.secondary_url && (
-              <SiteLink href={hero.secondary_url} className="flex-1 md:flex-none px-6 md:px-8 py-3.5 md:py-4 bg-surface border-2 border-primary text-primary rounded-full font-label-bold text-label-bold hover:bg-primary-fixed transition-all flex items-center justify-center">
-                {hero.secondary_label}
-              </SiteLink>
-            )}
-          </div>
-          {hero.links.length > 0 && (
-            <div className="flex md:flex-wrap gap-2 md:gap-3 overflow-x-auto hide-scrollbar -mx-container-mobile px-container-mobile md:mx-0 md:px-0">
-              {hero.links.map((link, i) => (
-                <SiteLink
-                  key={i}
-                  href={link.url}
-                  className="shrink-0 px-4 py-2.5 bg-white border border-outline-variant rounded-full text-label-bold font-label-bold text-on-surface hover:border-primary transition-all"
-                >
-                  {link.label}
-                </SiteLink>
-              ))}
-            </div>
+          {hero.secondary_label && hero.secondary_url && (
+            <SiteLink href={hero.secondary_url} className="flex-1 md:flex-none whitespace-nowrap px-5 md:px-8 py-3.5 md:py-4 border border-white/60 text-white rounded-full font-label-bold text-body-md !font-bold hover:bg-white hover:text-on-background transition-colors flex items-center justify-center focus-visible:outline-white">
+              {hero.secondary_label}
+            </SiteLink>
           )}
         </div>
       </div>
+
+      {hero.links.length > 0 && (
+        <nav aria-label="Popular choices" className="border-t border-white/20 bg-[#1c0b06]/60">
+          <ul className="max-w-[1440px] mx-auto flex overflow-x-auto hide-scrollbar px-container-mobile md:px-10 lg:px-container-desktop gap-7 md:gap-12">
+            {hero.links.map((link, i) => (
+              <li key={i} className="shrink-0">
+                <SiteLink href={link.url} className="block py-4 md:py-5 font-label-bold text-label-bold md:text-body-md !font-semibold text-white/85 hover:text-secondary-container transition-colors focus-visible:outline-white">
+                  {link.label}
+                </SiteLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
     </section>
   );
 }
