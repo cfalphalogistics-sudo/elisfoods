@@ -67,13 +67,17 @@ as_site "cd app.new
   ${PHP} artisan tinker --execute='DB::connection()->getPdo(); echo \"db connection ok\".PHP_EOL;'"
 
 echo "==> Swap in (brief maintenance window)"
-as_site "if [ -d app ]; then (cd app && ${PHP} artisan down --retry=15 || true); fi
+# Seeding resets store settings and re-adds deleted demo products, so it must only
+# ever run when there is no previous release. (tinker exits 1 whatever it runs, so
+# it can't be used to decide this.)
+as_site "FIRST_DEPLOY=yes
+  if [ -d app ]; then FIRST_DEPLOY=no; (cd app && ${PHP} artisan down --retry=15 || true); fi
   (cd app.new && ${PHP} artisan migrate --force)
   rm -rf app.old
   if [ -d app ]; then mv app app.old; fi
   mv app.new app
   cd app
-  if ! ${PHP} artisan tinker --execute='exit(\App\Models\User::where(\"email\",\"admin@elisfood.com\")->exists() ? 0 : 1);' >/dev/null 2>&1; then
+  if [ \"\$FIRST_DEPLOY\" = yes ]; then
     echo 'First deploy: seeding menu data and admin user'; ${PHP} artisan db:seed --force
   fi
   ln -sfn ../storage/app/public public/storage   # relative, survives the app.new -> app rename
