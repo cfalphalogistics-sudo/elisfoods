@@ -41,6 +41,7 @@ interface ApiCategory {
   name: string;
   slug: string;
   icon: string;
+  image_url?: string | null;
   sort_order: number;
   is_active: boolean;
 }
@@ -51,6 +52,7 @@ function normalizeCategory(c: ApiCategory) {
     name: c.name,
     slug: c.slug,
     icon: c.icon,
+    image: c.image_url ?? null,
     sort_order: c.sort_order,
     is_active: c.is_active,
   };
@@ -68,6 +70,7 @@ interface ApiAddOn {
 function normalizeAddOn(a: ApiAddOn): AddOn {
   return {
     id: String(a.id),
+    slug: a.slug,
     name: a.name,
     price: normalizePrice(a.price),
     category: a.category,
@@ -116,6 +119,7 @@ interface ApiProduct {
   type: "prepared" | "marinated" | "frozen" | "combo";
   prep_time: number | null;
   rating: number;
+  reviews_count?: number;
   badge: string | null;
   available: boolean;
   is_featured: boolean;
@@ -144,9 +148,10 @@ function normalizeProduct(p: ApiProduct): Product {
     comparePrice: p.compare_price ? normalizePrice(p.compare_price) : undefined,
     image: p.image_url || p.image,
     type: p.type,
-    prepTime: p.prep_time ? `${p.prep_time} min` : "—",
+    prepTime: p.prep_time ? `${p.prep_time} min` : "",
     available: p.available,
     rating: p.rating,
+    reviewsCount: p.reviews_count ?? 0,
     badge: p.badge || undefined,
     options: normalizeOptions(p.options),
     addOns: p.add_ons?.map((a) => String(a.id)) || [],

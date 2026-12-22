@@ -26,7 +26,6 @@ function TrackContent() {
   // the real URL immediately on the client's first render (before hydration
   // reconciles) would mismatch the server-rendered markup (React error #418).
   const [orderNumber, setOrderNumber] = useState("");
-  const [phone, setPhone] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [order, setOrder] = useState<Order | null>(null);
@@ -73,8 +72,8 @@ function TrackContent() {
   const currentIndex = Math.max(0, statusIndex);
 
   return (
-    <main className="max-w-[1440px] mx-auto px-container-mobile md:px-container-desktop py-stack-md pb-32">
-      <h1 className="font-heading text-headline-xl mb-stack-md">Track Your Order</h1>
+    <main className="max-w-[1440px] mx-auto px-container-mobile md:px-10 lg:px-container-desktop py-stack-md pb-32">
+      <h1 className="font-heading font-extrabold tracking-tight text-[32px] leading-tight md:text-headline-xl mb-stack-md">Track Your Order</h1>
 
       {!submitted || !order ? (
         <form onSubmit={handleSubmit} className="max-w-md mx-auto bg-surface rounded-3xl p-6 shadow-card">
@@ -83,11 +82,7 @@ function TrackContent() {
           )}
           <div className="mb-4">
             <label className="block text-label-sm font-label-bold text-on-surface-variant mb-1">Order Number</label>
-            <input value={orderNumber} onChange={(e) => setOrderNumber(e.target.value)} className="w-full bg-surface-container-low rounded-xl p-3 border-none focus:ring-2 focus:ring-primary font-body-md" placeholder="EF-XXXXXX-XXXX" />
-          </div>
-          <div className="mb-6">
-            <label className="block text-label-sm font-label-bold text-on-surface-variant mb-1">Phone Number</label>
-            <input value={phone} onChange={(e) => setPhone(e.target.value)} className="w-full bg-surface-container-low rounded-xl p-3 border-none focus:ring-2 focus:ring-primary font-body-md" placeholder="024 987 5848" />
+            <input value={orderNumber} onChange={(e) => setOrderNumber(e.target.value)} className="w-full bg-surface-container-low rounded-xl p-3 border-none focus:ring-2 focus:ring-primary font-body-md" placeholder="e.g. EF-2212-1430-001" aria-label="Order number" required />
           </div>
           <button type="submit" disabled={loading} className="w-full py-4 bg-primary text-white rounded-full font-label-bold text-label-bold shadow-lg hover:bg-primary/90 transition-all disabled:opacity-60">
             {loading ? "Looking up your order..." : "Track Order"}

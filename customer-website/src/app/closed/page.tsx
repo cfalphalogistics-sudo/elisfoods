@@ -1,26 +1,29 @@
 "use client";
 
 import Link from "next/link";
+import { formatTime } from "@/lib/data";
+import { useStorefront } from "@/contexts/StorefrontContext";
 import { useStoreSettings } from "@/contexts/StoreSettingsContext";
 
 export default function ClosedPage() {
   const storeSettings = useStoreSettings();
-  const whatsappUrl = `https://wa.me/${storeSettings.whatsapp}?text=${encodeURIComponent("Hello Eli's Food, I would like to place a pre-order for when you open.")}`;
+  const { contact, whatsapp } = useStorefront();
+  const whatsappUrl = `https://wa.me/${storeSettings.whatsapp}?text=${encodeURIComponent(whatsapp.preorder_message)}`;
 
   return (
     <main className="max-w-[1440px] mx-auto px-container-mobile md:px-container-desktop py-stack-lg pb-32 text-center">
       <div className="inline-flex items-center justify-center w-24 h-24 bg-error-container rounded-full mb-6">
         <span className="material-symbols-outlined text-5xl text-error">schedule</span>
       </div>
-      <h1 className="font-heading text-headline-xl mb-4">We&apos;re Currently Closed</h1>
+      <h1 className="font-heading text-headline-xl mb-4">{contact.closed_title}</h1>
       <p className="text-on-surface-variant text-body-lg max-w-md mx-auto mb-8">
-        Our kitchen is resting. You can still browse the menu and pre-order via WhatsApp. We&apos;ll prepare your order as soon as we open.
+        {contact.closed_text}
       </p>
 
       <div className="bg-surface rounded-3xl p-6 shadow-card max-w-md mx-auto mb-8 text-left">
         <p className="font-label-bold text-label-bold uppercase tracking-wider text-on-surface-variant mb-2">Opening Hours</p>
-        <p className="text-body-md text-on-surface mb-1">Monday — Sunday</p>
-        <p className="text-body-md text-on-surface-variant">{storeSettings.hoursOpen} — {storeSettings.hoursClose}</p>
+        <p className="text-body-md text-on-surface mb-1">{contact.days_text}</p>
+        <p className="text-body-md text-on-surface-variant">{formatTime(storeSettings.hoursOpen)} – {formatTime(storeSettings.hoursClose)}</p>
       </div>
 
       <div className="flex flex-col sm:flex-row gap-4 justify-center">

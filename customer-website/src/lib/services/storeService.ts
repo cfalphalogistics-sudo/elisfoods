@@ -102,49 +102,58 @@ export async function fetchDeliveryAreas() {
   }
 }
 
-export interface Promotion {
-  slot: string;
-  eyebrow: string | null;
-  headline: string;
-  body: string | null;
-  image: string | null;
-  primary_label: string | null;
-  primary_url: string | null;
-  secondary_label: string | null;
-  secondary_url: string | null;
-}
-
-/**
- * Fetches admin-managed marketing banners, keyed by slot (e.g.
- * "homepage_freezer"). Returns an empty object on failure so callers can
- * fall back to their own hardcoded default copy rather than rendering blank.
- */
-export async function fetchPromotions(): Promise<Record<string, Promotion>> {
+export async function sendContactMessage(message: { name: string; contact: string; message: string }): Promise<boolean> {
   try {
-    const res = await fetch(`${API_BASE}/api/promotions`, {
-      headers: { Accept: "application/json" },
+    const res = await fetch(`${API_BASE}/api/contact`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(message),
     });
-    if (!res.ok) throw new Error(`API error: ${res.status}`);
-    const data = await res.json();
-    const list = asArray<Promotion>(data);
-    return Object.fromEntries(list.map((p) => [p.slot, p]));
-  } catch (error) {
-    console.error("Failed to fetch promotions from API:", error);
-    return {};
+    return res.ok;
+  } catch {
+    return false;
   }
 }
 
-export async function validateCoupon(code: string) {
+export interface CartQuoteRequest {
+  items: {
+    product_id: string;
+    name: string;
+    quantity: number;
+    size?: string;
+    variation_label?: string;
+    add_ons: { id: string; name: string }[];
+  }[];
+  method: "delivery" | "pickup";
+  area: string | null;
+  coupon_code: string | null;
+}
+
+/** What the order costs, worked out by the server. Amounts are in pesewas. */
+export interface CartQuote {
+  items: { index: number; price: number; add_ons: { name: string; price: number }[] }[];
+  subtotal: number;
+  add_ons_total: number;
+  packaging_fee: number;
+  /** null until a delivery area is chosen */
+  delivery_fee: number | null;
+  discount: number;
+  total: number;
+  free_delivery_min: number;
+  coupon: string | null;
+  coupon_message: string | null;
+  problems: { type: "item" | "area" | "min_order"; index?: number; message: string }[];
+}
+
+export async function fetchCartQuote(request: CartQuoteRequest): Promise<CartQuote | null> {
   try {
-    const res = await fetch(`${API_BASE}/api/coupons/validate`, {
+    const res = await fetch(`${API_BASE}/api/cart/quote`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ code }),
+      body: JSON.stringify(request),
     });
-    if (!res.ok) throw new Error(`API error: ${res.status}`);
-    return res.json();
-  } catch (error) {
-    console.error("Failed to validate coupon:", error);
+    return res.ok ? ((await res.json()) as CartQuote) : null;
+  } catch {
     return null;
   }
 }

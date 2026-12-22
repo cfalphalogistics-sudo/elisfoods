@@ -21,9 +21,19 @@ export interface Order {
   createdAt: string;
 }
 
+export interface NewOrder {
+  items: CartItem[];
+  customer: CustomerInfo;
+  paymentMethod: Order["paymentMethod"];
+  deliveryArea: string | null;
+  couponCode: string | null;
+  /** The total the customer agreed to, in pesewas. The API refuses to charge anything else. */
+  expectedTotal: number;
+}
+
 interface OrderContextType {
   orders: Order[];
-  addOrder: (order: Omit<Order, "createdAt">) => Promise<Order>;
+  addOrder: (order: NewOrder) => Promise<Order>;
   getOrderByReference: (reference: string) => Order | undefined;
   updateOrderStatus: (reference: string, status: OrderStatus) => void;
 }
@@ -61,7 +71,7 @@ export function OrderProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem(ORDER_STORAGE_KEY, JSON.stringify(orders));
   }, [orders, hydrated]);
 
-  const addOrder = useCallback(async (order: Omit<Order, "createdAt">): Promise<Order> => {
+  const addOrder = useCallback(async (order: NewOrder): Promise<Order> => {
     const created = await createOrderApi(order);
     setOrders((prev) => [created, ...prev]);
     return created;

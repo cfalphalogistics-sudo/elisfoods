@@ -1,5 +1,6 @@
 export interface AddOn {
   id: string;
+  slug?: string;
   name: string;
   price: number;
   category: "side" | "sauce" | "protein" | "drink";
@@ -25,6 +26,8 @@ export interface Product {
   image: string;
   badge?: string;
   rating: number;
+  /** Approved customer reviews. The rating means nothing without any. */
+  reviewsCount?: number;
   prepTime: string;
   available: boolean;
   type: "prepared" | "marinated" | "frozen" | "combo";
@@ -352,6 +355,13 @@ export function isStoreOpen(now = new Date()): boolean {
   const close = new Date(now);
   close.setHours(closeHour, closeMinute, 0, 0);
   return now >= open && now <= close;
+}
+
+/** "21:00:00" → "9:00 PM" */
+export function formatTime(time: string) {
+  const [hour, minute = 0] = time.split(":").map(Number);
+  if (Number.isNaN(hour)) return time;
+  return `${hour % 12 || 12}:${String(minute).padStart(2, "0")} ${hour < 12 ? "AM" : "PM"}`;
 }
 
 export function formatPrice(amount: number) {

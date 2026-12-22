@@ -145,7 +145,7 @@ export default function ProductDetailClient({ product: initialProduct }: Props) 
       // Refresh reviews list
       const updatedReviews = await fetchProductReviews(product.slug || product.id);
       setReviewsData(updatedReviews);
-      setProduct((prev) => ({ ...prev, rating: res.new_product_rating }));
+      setProduct((prev) => ({ ...prev, rating: res.new_product_rating, reviewsCount: updatedReviews.total_reviews }));
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Failed to submit review.";
       showToast(msg, "error");
@@ -155,7 +155,7 @@ export default function ProductDetailClient({ product: initialProduct }: Props) 
   };
 
   return (
-    <main className="max-w-[1440px] mx-auto px-container-mobile md:px-container-desktop py-stack-md pb-32">
+    <main className="max-w-[1440px] mx-auto px-container-mobile md:px-10 lg:px-container-desktop py-stack-md pb-32">
       <nav className="flex items-center gap-2 text-label-sm font-label-bold text-on-surface-variant mb-6">
         <Link href="/" className="hover:text-primary transition-colors">Home</Link>
         <span className="material-symbols-outlined text-[16px]">chevron_right</span>
@@ -176,7 +176,7 @@ export default function ProductDetailClient({ product: initialProduct }: Props) 
 
         <div className="space-y-stack-md">
           <div>
-            <h1 className="font-heading text-headline-xl mb-2">{product.name}</h1>
+            <h1 className="font-heading font-extrabold tracking-tight text-[32px] leading-tight md:text-headline-xl mb-2">{product.name}</h1>
             <p className="text-body-lg text-on-surface-variant">{product.longDescription || product.description}</p>
           </div>
 
@@ -185,24 +185,24 @@ export default function ProductDetailClient({ product: initialProduct }: Props) 
             {product.comparePrice && (
               <span className="text-on-surface-variant line-through text-lg">{formatPrice(product.comparePrice)}</span>
             )}
-            <span className="ml-auto flex items-center text-secondary-container bg-secondary-container/10 px-3 py-1 rounded-full">
+            {(product.reviewsCount ?? 0) > 0 && (<span className="ml-auto flex items-center text-secondary-container bg-secondary-container/10 px-3 py-1 rounded-full">
               <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
               <span className="ml-1 font-label-bold text-on-surface">{product.rating}</span>
-            </span>
+            </span>)}
           </div>
 
           <div className="flex flex-wrap gap-3 text-label-sm font-label-bold text-on-surface-variant">
-            <span className="flex items-center gap-1 bg-surface-container px-3 py-1 rounded-full">
+            {product.prepTime && <span className="flex items-center gap-1 bg-surface-container px-3 py-1 rounded-full">
               <span className="material-symbols-outlined text-primary">schedule</span>
               {product.prepTime}
-            </span>
+            </span>}
             <span className={`flex items-center gap-1 px-3 py-1 rounded-full ${product.available ? "bg-tertiary/10 text-tertiary" : "bg-error-container text-error"}`}>
               <span className="material-symbols-outlined">{product.available ? "check_circle" : "cancel"}</span>
               {product.available ? "Available" : "Sold Out"}
             </span>
           </div>
 
-          {product.options?.sizes && (
+          {product.options?.sizes && product.options.sizes.length > 0 && (
             <div>
               <h3 className="font-label-bold text-label-bold mb-3 uppercase tracking-wider text-on-surface-variant">Size</h3>
               <div className="flex flex-wrap gap-2">
@@ -223,7 +223,7 @@ export default function ProductDetailClient({ product: initialProduct }: Props) 
             </div>
           )}
 
-          {product.options?.spiceLevels && (
+          {product.options?.spiceLevels && product.options.spiceLevels.length > 0 && (
             <div>
               <h3 className="font-label-bold text-label-bold mb-3 uppercase tracking-wider text-on-surface-variant">Spice Level</h3>
               <div className="flex flex-wrap gap-2">
@@ -295,6 +295,7 @@ export default function ProductDetailClient({ product: initialProduct }: Props) 
           <div className="flex items-center gap-4">
             <div className="flex items-center bg-surface-container-low rounded-full">
               <button
+                aria-label="One less"
                 onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                 className="w-12 h-12 flex items-center justify-center material-symbols-outlined text-primary hover:bg-surface-container rounded-l-full"
               >
@@ -302,6 +303,7 @@ export default function ProductDetailClient({ product: initialProduct }: Props) 
               </button>
               <span className="w-12 text-center font-heading font-bold text-lg">{quantity}</span>
               <button
+                aria-label="One more"
                 onClick={() => setQuantity((q) => q + 1)}
                 className="w-12 h-12 flex items-center justify-center material-symbols-outlined text-primary hover:bg-surface-container rounded-r-full"
               >
@@ -335,20 +337,20 @@ export default function ProductDetailClient({ product: initialProduct }: Props) 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8 pb-8 border-b border-outline-variant/40">
           {/* Average Rating Score Card */}
           <div className="bg-surface-container-low p-6 rounded-2xl flex flex-col items-center justify-center text-center">
-            <span className="font-heading text-6xl text-on-surface mb-2">{reviewsData.average_rating.toFixed(1)}</span>
+            <span className="font-heading text-6xl text-on-surface mb-2">{reviewsData.total_reviews > 0 ? reviewsData.average_rating.toFixed(1) : "–"}</span>
             <div className="flex gap-1 text-amber-500 mb-2">
               {[1, 2, 3, 4, 5].map((star) => (
                 <span
                   key={star}
                   className="material-symbols-outlined text-xl"
-                  style={{ fontVariationSettings: star <= Math.round(reviewsData.average_rating) ? "'FILL' 1" : "'FILL' 0" }}
+                  style={{ fontVariationSettings: reviewsData.total_reviews > 0 && star <= Math.round(reviewsData.average_rating) ? "'FILL' 1" : "'FILL' 0" }}
                 >
                   star
                 </span>
               ))}
             </div>
             <p className="text-on-surface-variant font-label-bold text-label-sm">
-              Based on {reviewsData.total_reviews} customer review{reviewsData.total_reviews === 1 ? "" : "s"}
+              {reviewsData.total_reviews === 0 ? "No reviews yet" : `Based on ${reviewsData.total_reviews} customer review${reviewsData.total_reviews === 1 ? "" : "s"}`}
             </p>
           </div>
 
@@ -498,7 +500,7 @@ export default function ProductDetailClient({ product: initialProduct }: Props) 
       {relatedProducts.length > 0 && (
         <section className="mt-stack-lg">
           <h2 className="font-heading text-headline-lg mb-stack-md">You May Also Like</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-gutter">
             {relatedProducts.map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}

@@ -1,82 +1,51 @@
-import type { Order, OrderStatus } from "@/contexts/OrderContext";
-
-/**
- * Order data service.
- *
- * Currently stores orders in localStorage via the OrderContext. When the Laravel
- * API is ready, swap these calls to `fetch('/api/orders')` endpoints.
- */
+import type { NewOrder, Order, OrderStatus } from "@/contexts/OrderContext";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
-function toApiPayload(payload: Omit<Order, "createdAt">): unknown {
-  return {
-    reference: payload.reference,
-    items: payload.items.map((item) => ({
-      product_id: null,
-      name: item.name,
-      price: item.price,
-      quantity: item.quantity,
-      size: item.size ?? null,
-      spice_level: item.spiceLevel ?? null,
-      variation_label: item.variation?.label ?? null,
-      instructions: item.instructions ?? null,
-      add_ons: item.addOns.map((addOn) => ({ name: addOn.name, price: addOn.price })),
-    })),
-    customer: {
-      name: payload.customer.name,
-      phone: payload.customer.phone,
-      alt_phone: payload.customer.altPhone || null,
-      email: payload.customer.email || null,
-      method: payload.customer.method,
-      address: payload.customer.address || null,
-      ghana_post_gps: payload.customer.ghanaPostGps || null,
-      landmark: payload.customer.landmark || null,
-      delivery_instructions: payload.customer.deliveryInstructions || null,
-      area: payload.customer.area || null,
-      preferred_time: payload.customer.preferredTime || null,
-    },
-    payment_method: payload.paymentMethod,
-    totals: {
-      subtotal: payload.subtotal,
-      add_ons_total: payload.addOnsTotal,
-      packaging_fee: payload.packagingFee,
-      delivery_fee: payload.deliveryFee,
-      discount: payload.discount,
-      total: payload.total,
-    },
-  };
-}
+/** An error whose message can be shown to the customer as is. */
+export class OrderError extends Error {}
 
-export async function createOrder(payload: Omit<Order, "createdAt">): Promise<Order> {
-  if (API_BASE) {
-    const res = await fetch(`${API_BASE}/api/orders`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(toApiPayload(payload)),
-    });
-    if (!res.ok) throw new Error("Failed to create order");
-    const created = (await res.json()) as Order;
-    return created;
+export async function createOrder(order: NewOrder): Promise<Order> {
+  const { customer } = order;
+  const res = await fetch(`${API_BASE}/api/orders`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({
+      items: order.items.map((item) => ({
+        product_id: item.productId,
+        name: item.name,
+        quantity: item.quantity,
+        size: item.size ?? null,
+        spice_level: item.spiceLevel ?? null,
+        variation_label: item.variation?.label ?? null,
+        instructions: item.instructions || null,
+        add_ons: item.addOns.map((addOn) => ({ id: addOn.id, name: addOn.name })),
+      })),
+      customer: {
+        name: customer.name,
+        phone: customer.phone,
+        alt_phone: customer.altPhone || null,
+        email: customer.email || null,
+        method: customer.method,
+        address: customer.address || null,
+        ghana_post_gps: customer.ghanaPostGps || null,
+        landmark: customer.landmark || null,
+        delivery_instructions: customer.deliveryInstructions || null,
+        area: order.deliveryArea,
+        preferred_time: customer.preferredTime || null,
+      },
+      payment_method: order.paymentMethod,
+      coupon_code: order.couponCode,
+      expected_total: order.expectedTotal,
+    }),
+  });
+
+  if (res.status === 422) {
+    const { errors } = (await res.json()) as { errors?: Record<string, string[]> };
+    throw new OrderError(Object.values(errors ?? {}).flat().join(" ") || "Please check your details and try again.");
   }
-
-  // Fallback for local-only demo
-  const date = new Date();
-  const day = String(date.getDate()).padStart(2, "0");
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const hours = String(date.getHours()).padStart(2, "0");
-  const minutes = String(date.getMinutes()).padStart(2, "0");
-  const reference = `EF-${day}${month}-${hours}${minutes}`;
-  const order: Order = { ...payload, reference, createdAt: date.toISOString() };
-  return order;
-}
-
-export async function getOrders(): Promise<Order[]> {
-  if (API_BASE) {
-    const res = await fetch(`${API_BASE}/api/orders`);
-    return res.json() as Promise<Order[]>;
-  }
-  return [];
+  if (!res.ok) throw new Error("Failed to create order");
+  return mapApiOrder((await res.json()) as ApiOrder);
 }
 
 /** Maps a backend order status to the frontend timeline status. */
