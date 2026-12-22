@@ -42,6 +42,11 @@ class CouponsTable
                                 ->default('Discount Value')
                                 ->color('gray'),
                             TextColumn::make('value')
+                                ->formatStateUsing(fn (int $state, $record) => match ($record->type) {
+                                    'fixed' => 'GH₵ '.number_format($state / 100, 2),
+                                    'percent' => $state.'%',
+                                    default => 'Free delivery',
+                                })
                                 ->weight(FontWeight::Bold),
                         ]),
                         Stack::make([

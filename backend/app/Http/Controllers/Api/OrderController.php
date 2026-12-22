@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Coupon;
+use App\Models\DeliveryArea;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\StoreSetting;
 use App\Models\User;
+use App\Services\OrderPricing;
 use App\Services\SmsOnlineGhService;
 use Filament\Actions\Action as NotificationAction;
 use Filament\Notifications\Notification;
@@ -14,24 +17,26 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
 
 class OrderController extends Controller
 {
-    public function store(Request $request): JsonResponse
+    public function store(Request $request, OrderPricing $pricing): JsonResponse
     {
         $validated = $request->validate([
             'items' => 'required|array|min:1',
             'items.*.product_id' => 'nullable',
             'items.*.name' => 'required|string',
-            'items.*.price' => 'required|numeric|min:0',
-            'items.*.quantity' => 'required|integer|min:1',
+            'items.*.price' => 'nullable|numeric|min:0',
+            'items.*.quantity' => 'required|integer|min:1|max:1000',
             'items.*.size' => 'nullable|string',
             'items.*.spice_level' => 'nullable|string',
             'items.*.variation_label' => 'nullable|string',
             'items.*.instructions' => 'nullable|string',
             'items.*.add_ons' => 'nullable|array',
+            'items.*.add_ons.*.id' => 'nullable',
             'items.*.add_ons.*.name' => 'required_with:items.*.add_ons|string',
-            'items.*.add_ons.*.price' => 'required_with:items.*.add_ons|numeric|min:0',
+            'items.*.add_ons.*.price' => 'nullable|numeric|min:0',
             'customer' => 'required|array',
             'customer.name' => 'required|string',
             'customer.phone' => 'required|string',
@@ -45,17 +50,48 @@ class OrderController extends Controller
             'customer.area' => 'nullable|string',
             'customer.preferred_time' => 'nullable|string',
             'payment_method' => 'required|in:'.implode(',', StoreSetting::paymentMethods()),
-            'totals' => 'required|array',
-            'totals.subtotal' => 'required|numeric|min:0',
-            'totals.add_ons_total' => 'required|numeric|min:0',
-            'totals.packaging_fee' => 'required|numeric|min:0',
-            'totals.delivery_fee' => 'required|numeric|min:0',
-            'totals.discount' => 'required|numeric|min:0',
-            'totals.total' => 'required|numeric|min:0',
+            // What the customer saw, in pesewas. Prices themselves are always computed here.
+            'expected_total' => 'nullable|integer|min:0',
+            // Only sent by shop pages loaded before the server priced orders.
+            'totals.delivery_fee' => 'nullable|numeric|min:0',
             'coupon_code' => 'nullable|string',
         ]);
 
-        return DB::transaction(function () use ($request, $validated) {
+        $customer = $validated['customer'];
+        $area = $chosenArea = $customer['area'] ?? null;
+        if ($customer['method'] === 'delivery' && blank($area) && isset($validated['totals']['delivery_fee'])) {
+            $area = DeliveryArea::where('is_active', true)
+                ->where('fee', $this->toPesewas($validated['totals']['delivery_fee']))
+                ->value('slug');
+        }
+        if ($customer['method'] === 'delivery' && blank($area)) {
+            throw ValidationException::withMessages(['customer.area' => 'Please choose your delivery area.']);
+        }
+
+        return DB::transaction(function () use ($request, $validated, $pricing, $area, $chosenArea) {
+            // Lock the coupon so two orders can't both take its last use.
+            if (filled($validated['coupon_code'] ?? null)) {
+                Coupon::redeemable($validated['coupon_code'])->lockForUpdate()->first();
+            }
+
+            $quote = $pricing->quote(
+                $validated['items'],
+                $validated['customer']['method'],
+                $area,
+                $validated['coupon_code'] ?? null
+            );
+            if ($quote['problems']) {
+                throw ValidationException::withMessages(['items' => array_column($quote['problems'], 'message')]);
+            }
+            if (isset($validated['expected_total']) && (int) $validated['expected_total'] !== $quote['total']) {
+                throw ValidationException::withMessages([
+                    'total' => $quote['coupon_message'] ?? 'Prices have just changed. Please check your cart and try again.',
+                ]);
+            }
+            if ($quote['coupon']) {
+                Coupon::where('code', $quote['coupon'])->increment('usage_count');
+            }
+
             $reference = $this->generateReference();
             $formattedPhone = SmsOnlineGhService::formatPhone($validated['customer']['phone']);
 
@@ -82,33 +118,32 @@ class OrderController extends Controller
                 'ghana_post_gps' => $validated['customer']['ghana_post_gps'] ?? null,
                 'landmark' => $validated['customer']['landmark'] ?? null,
                 'delivery_instructions' => $validated['customer']['delivery_instructions'] ?? null,
-                'delivery_area_id' => null,
+                // Older pages don't say which area, only its fee, so don't guess.
+                'delivery_area_id' => $chosenArea ? $quote['area']?->id : null,
                 'preferred_time' => $validated['customer']['preferred_time'] ?? null,
                 'payment_method' => $validated['payment_method'],
                 'status' => 'placed',
-                'subtotal' => $this->toPesewas($validated['totals']['subtotal']),
-                'add_ons_total' => $this->toPesewas($validated['totals']['add_ons_total']),
-                'packaging_fee' => $this->toPesewas($validated['totals']['packaging_fee']),
-                'delivery_fee' => $this->toPesewas($validated['totals']['delivery_fee']),
-                'discount' => $this->toPesewas($validated['totals']['discount']),
-                'total' => $this->toPesewas($validated['totals']['total']),
+                'subtotal' => $quote['subtotal'],
+                'add_ons_total' => $quote['add_ons_total'],
+                'packaging_fee' => $quote['packaging_fee'],
+                'delivery_fee' => (int) $quote['delivery_fee'],
+                'discount' => $quote['discount'],
+                'total' => $quote['total'],
             ]);
 
-            foreach ($validated['items'] as $item) {
+            foreach ($quote['items'] as $line) {
+                $item = array_values($validated['items'])[$line['index']];
                 OrderItem::create([
                     'order_id' => $order->id,
-                    'product_id' => null,
-                    'name' => $item['name'],
-                    'price' => $this->toPesewas($item['price']),
-                    'quantity' => $item['quantity'],
+                    'product_id' => $line['product_id'],
+                    'name' => $line['name'],
+                    'price' => $line['price'],
+                    'quantity' => $line['quantity'],
                     'size' => $item['size'] ?? null,
                     'spice_level' => $item['spice_level'] ?? null,
                     'variation_label' => $item['variation_label'] ?? null,
                     'instructions' => $item['instructions'] ?? null,
-                    'add_ons' => collect($item['add_ons'] ?? [])->map(fn ($a) => [
-                        'name' => $a['name'],
-                        'price' => $this->toPesewas($a['price']),
-                    ])->values()->all(),
+                    'add_ons' => array_map(fn ($a) => ['name' => $a['name'], 'price' => $a['price']], $line['add_ons']),
                 ]);
             }
 
@@ -153,7 +188,7 @@ class OrderController extends Controller
                         ->url("/admin/orders/{$order->id}")
                         ->markAsRead(),
                 ])
-                ->sendToDatabase(User::all());
+                ->sendToDatabase(User::where('is_admin', true)->get());
         } catch (\Throwable $e) {
             Log::warning('Admin new-order notification failed', [
                 'order' => $order->reference,

@@ -11,15 +11,7 @@ class CouponController extends Controller
 {
     public function show(string $code): JsonResponse
     {
-        $coupon = Coupon::where('code', strtoupper($code))
-            ->where('is_active', true)
-            ->where(function ($query) {
-                $query->whereNull('expires_at')->orWhere('expires_at', '>', now());
-            })
-            ->where(function ($query) {
-                $query->whereNull('usage_limit')->orWhereColumn('usage_count', '<', 'usage_limit');
-            })
-            ->first();
+        $coupon = Coupon::redeemable($code)->first();
 
         if (! $coupon) {
             return response()->json(['valid' => false, 'message' => 'Coupon not found or expired.'], 404);

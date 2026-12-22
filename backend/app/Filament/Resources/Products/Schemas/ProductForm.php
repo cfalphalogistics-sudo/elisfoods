@@ -2,10 +2,12 @@
 
 namespace App\Filament\Resources\Products\Schemas;
 
+use App\Filament\Support\MoneyInput;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Toggle;
@@ -52,14 +54,8 @@ class ProductForm
                         TextInput::make('prep_time')
                             ->numeric()
                             ->suffix('mins'),
-                        TextInput::make('rating')
-                            ->required()
-                            ->numeric()
-                            ->default(4.5)
-                            ->minValue(0)
-                            ->maxValue(5)
-                            ->step(0.1),
-                        TextInput::make('badge'),
+                        TextInput::make('badge')
+                            ->helperText('Small label on the photo, e.g. New or Bestseller.'),
                         Grid::make(2)
                             ->schema([
                                 Toggle::make('available')
@@ -74,19 +70,11 @@ class ProductForm
                 Section::make('Pricing')
                     ->columns(2)
                     ->schema([
-                        TextInput::make('price')
-                            ->required()
-                            ->numeric()
-                            ->prefix('GH₵')
-                            ->hint('Enter amount in GH₵; stored as pesewas')
-                            ->formatStateUsing(fn (?int $state): float => ($state ?? 0) / 100)
-                            ->dehydrateStateUsing(fn (?float $state): int => (int) round(($state ?? 0) * 100)),
-                        TextInput::make('compare_price')
-                            ->numeric()
-                            ->prefix('GH₵')
-                            ->hint('Enter amount in GH₵; stored as pesewas')
-                            ->formatStateUsing(fn (?int $state): float => ($state ?? 0) / 100)
-                            ->dehydrateStateUsing(fn (?float $state): int => (int) round(($state ?? 0) * 100)),
+                        MoneyInput::make('price')
+                            ->required(),
+                        MoneyInput::make('compare_price')
+                            ->label('Old price')
+                            ->helperText('Shown crossed out. Leave empty if there is no discount.'),
                     ]),
 
                 Section::make('Media & descriptions')
@@ -115,12 +103,10 @@ class ProductForm
                             ->schema([
                                 TextInput::make('label')
                                     ->required(),
-                                TextInput::make('price')
-                                    ->numeric()
-                                    ->prefix('GH₵')
-                                    ->hint('GH₵; stored as pesewas')
-                                    ->formatStateUsing(fn (?int $state): float => ($state ?? 0) / 100)
-                                    ->dehydrateStateUsing(fn (?float $state): int => (int) round(($state ?? 0) * 100)),
+                                MoneyInput::make('price')
+                                    ->required()
+                                    ->default(0)
+                                    ->helperText('Replaces the product price. 0 keeps it the same.'),
                                 TextInput::make('stock_quantity')
                                     ->numeric()
                                     ->default(0),
@@ -129,9 +115,23 @@ class ProductForm
                             ->addActionLabel('Add variation')
                             ->reorderable(false)
                             ->collapsible(),
-                        Textarea::make('options')
-                            ->hint('JSON options shown on the product page')
-                            ->columnSpanFull(),
+                        Repeater::make('options.sizes')
+                            ->label('Sizes')
+                            ->schema([
+                                TextInput::make('label')
+                                    ->required(),
+                                MoneyInput::make('price')
+                                    ->label('Extra cost')
+                                    ->required()
+                                    ->default(0),
+                            ])
+                            ->columns(2)
+                            ->defaultItems(0)
+                            ->addActionLabel('Add size'),
+                        TagsInput::make('options.spiceLevels')
+                            ->label('Spice levels')
+                            ->placeholder('Type a level and press Enter')
+                            ->reorderable(),
                     ]),
             ]);
     }

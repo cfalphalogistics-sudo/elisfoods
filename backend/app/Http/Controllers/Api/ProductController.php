@@ -11,6 +11,7 @@ class ProductController extends Controller
     public function index(Request $request)
     {
         $query = Product::with(['category', 'addOns', 'variations'])
+            ->withCount('approvedReviews as reviews_count')
             ->where('available', true);
 
         if ($request->filled('category')) {
@@ -54,6 +55,7 @@ class ProductController extends Controller
     public function show($slug)
     {
         $product = Product::with(['category', 'addOns', 'variations'])
+            ->withCount('approvedReviews as reviews_count')
             ->where('slug', $slug)
             ->firstOrFail();
 

@@ -1,0 +1,186 @@
+{
+  "home": {
+    "open_text": "We're Open! Place your order now.",
+    "closed_text": "We're Currently Closed. Browse and schedule your order.",
+    "hero": {
+      "eyebrow": "Premium Delivery in Accra & Tema",
+      "headline_start": "Freshly Fried.",
+      "headline_highlight": "Perfectly Seasoned.",
+      "headline_end": "Delivered to You.",
+      "body": "Order delicious fried turkey, fish, shrimp, squid, marinated meats and frozen products from Eli's Food.",
+      "image": "https://images.unsplash.com/photo-1742936401708-dd1b132f06db?auto=format&fit=crop&w=1600&q=80",
+      "primary_label": "Order Now",
+      "primary_url": "/menu",
+      "secondary_label": "Track Order",
+      "secondary_url": "/track",
+      "links": [
+        { "label": "Fried Turkey", "url": "/menu?category=fried-turkey" },
+        { "label": "Fish", "url": "/menu?category=fish" },
+        { "label": "Shrimp", "url": "/menu?category=shrimp" },
+        { "label": "Marinated", "url": "/menu?category=marinated" },
+        { "label": "Frozen", "url": "/menu?category=frozen" }
+      ]
+    },
+    "categories": { "show": true, "title": "Explore Menu" },
+    "popular": { "show": true, "title": "Popular Today", "subtitle": "What our foodies are loving right now." },
+    "freezer": {
+      "show": true,
+      "eyebrow": "Home Cooking Made Easy",
+      "headline": "Stock Your Freezer",
+      "body": "Skip the prep! Our vacuum-sealed marinated meats and pre-portioned frozen products are ready to cook whenever you are.",
+      "image": "https://images.unsplash.com/photo-1625144093498-bf62fca631c5?auto=format&fit=crop&w=1200&q=80",
+      "primary_label": "Shop Marinated Meat",
+      "primary_url": "/menu?category=marinated",
+      "secondary_label": "View Frozen Range",
+      "secondary_url": "/menu?category=frozen"
+    },
+    "steps": {
+      "show": true,
+      "title": "How It Works",
+      "items": [
+        { "icon": "touch_app", "title": "Choose", "text": "Select your favorite freshly fried meals or frozen stocks." },
+        { "icon": "tune", "title": "Customize", "text": "Pick your sides, spiciness level, and delivery time." },
+        { "icon": "payments", "title": "Pay", "text": "Pay when you receive your order, or confirm it with us on WhatsApp." },
+        { "icon": "local_shipping", "title": "Track", "text": "Follow your order's progress until it reaches you." }
+      ]
+    },
+    "combos": { "show": true, "title": "Combo Deals" }
+  },
+  "menu": {
+    "title_start": "Our Delicious",
+    "title_highlight": "Menu",
+    "search_placeholder": "Search for turkey, shrimp, spices...",
+    "empty_title": "No products found",
+    "empty_text": "Try a different category or search term.",
+    "promo": {
+      "show": true,
+      "eyebrow": "Weekly Special",
+      "headline": "Stock up for the week",
+      "button_label": "Order Now",
+      "button_url": "/menu"
+    },
+    "storage_title": "Keep frozen until ready to prepare",
+    "storage_text": ""
+  },
+  "layout": {
+    "logo": "/logo.png",
+    "nav_links": [
+      { "label": "Home", "url": "/" },
+      { "label": "Order Food", "url": "/menu" },
+      { "label": "Marinated Meat", "url": "/menu?category=marinated" },
+      { "label": "Frozen Products", "url": "/menu?category=frozen" },
+      { "label": "Track Order", "url": "/track" }
+    ],
+    "phone_links": [
+      { "label": "Marinated Meat", "url": "/menu?category=marinated" },
+      { "label": "Frozen Products", "url": "/menu?category=frozen" }
+    ],
+    "footer_text": "Bringing the finest fried delights and gourmet kitchen essentials straight to your doorstep.",
+    "footer_columns": [
+      {
+        "title": "Quick Links",
+        "links": [
+          { "label": "Menu", "url": "/menu" },
+          { "label": "Track Order", "url": "/track" },
+          { "label": "Frozen Shop", "url": "/menu?category=frozen" },
+          { "label": "About Us", "url": "/info?page=about" }
+        ]
+      },
+      {
+        "title": "Support",
+        "links": [
+          { "label": "Contact & FAQs", "url": "/contact" },
+          { "label": "Delivery Info", "url": "/info?page=delivery" },
+          { "label": "Refund Policy", "url": "/info?page=refunds" },
+          { "label": "Privacy Policy", "url": "/info?page=privacy" },
+          { "label": "Terms of Service", "url": "/info?page=terms" }
+        ]
+      }
+    ],
+    "footer_location": "Accra, Ghana",
+    "copyright": "Eli's Food. All rights reserved."
+  },
+  "contact": {
+    "title": "Contact & Support",
+    "call_title": "Call Us",
+    "whatsapp_title": "WhatsApp",
+    "whatsapp_text": "Chat with Eli's Food",
+    "faq_title": "Frequently Asked Questions",
+    "faqs": [
+      { "question": "Where is my order?", "answer": "Use the Track Order page with your order number." },
+      { "question": "How do I change my order?", "answer": "Call or WhatsApp us immediately after placing your order." },
+      { "question": "My order didn't go through", "answer": "Retry checkout or choose Order on WhatsApp for manual confirmation." },
+      { "question": "Wrong or missing item", "answer": "Contact us on WhatsApp with your order number and we'll make it right." },
+      { "question": "Frozen-product storage", "answer": "Keep all frozen and marinated items refrigerated or frozen until ready to cook." }
+    ],
+    "hours_title": "Working Hours & Delivery Areas",
+    "days_text": "Monday — Sunday",
+    "form_show": true,
+    "form_title": "Send us a message",
+    "form_success": "Thank you! We've received your message and will get back to you.",
+    "closed_title": "We're Currently Closed",
+    "closed_text": "Our kitchen is resting. You can still browse the menu and pre-order via WhatsApp. We'll prepare your order as soon as we open."
+  },
+  "pages": {
+    "items": [
+      {
+        "slug": "about",
+        "title": "About Us",
+        "body": "<p>Eli's Food serves freshly fried turkey, fish, shrimp and squid, along with marinated meats and frozen products you can cook at home.</p><p>We deliver in Accra and Tema, and you can also pick up your order from our kitchen.</p>"
+      },
+      {
+        "slug": "delivery",
+        "title": "Delivery Info",
+        "body": "<p>Delivery fees and minimum orders depend on your area. You will see the exact fee at checkout before you place your order.</p><p>You can also choose pickup at checkout, with no delivery fee.</p>"
+      },
+      {
+        "slug": "refunds",
+        "title": "Refund Policy",
+        "body": "<p>If an item is wrong, missing or not as expected, contact us on WhatsApp or by phone as soon as you receive your order, with your order number, and we'll make it right.</p>"
+      },
+      {
+        "slug": "privacy",
+        "title": "Privacy Policy",
+        "body": "<p>When you order, we collect your name, phone number, delivery address and, if you give it, your email address. We use them to prepare, deliver and update you about your order.</p><p>If you create an account, we also keep your saved addresses, favourites and past orders, and send sign-in codes to your phone by SMS.</p><p>To ask what we hold about you, or to have it corrected or removed, contact us.</p>"
+      },
+      {
+        "slug": "terms",
+        "title": "Terms of Service",
+        "body": "<p>Orders depend on availability and are confirmed by our team. Prices are in Ghana cedis and are shown, with any delivery and packaging fees, before you place your order.</p><p>Please give a correct phone number and address so we can reach you. To change or cancel an order, contact us right away.</p>"
+      }
+    ]
+  },
+  "checkout": {
+    "cart_empty_title": "Your cart is empty",
+    "cart_empty_text": "Discover delicious meals and add them here.",
+    "suggestions_show": true,
+    "suggestions_title": "Suggested Add-ons",
+    "suggested_add_ons": ["coleslaw", "shito", "soft-drink", "fried-yam"],
+    "coupon_placeholder": "Enter promo code",
+    "payment": {
+      "hubtel_title": "Pay Securely with Hubtel",
+      "hubtel_text": "Mobile Money or bank card. Instant confirmation.",
+      "cash_title": "Pay on Delivery / Pickup",
+      "cash_text": "Cash or Mobile Money when you receive.",
+      "whatsapp_title": "Order on WhatsApp",
+      "whatsapp_text": "Send your order summary to Eli's Food for confirmation."
+    },
+    "confirm_title": "Your Order Has Been Received!",
+    "confirm_text": "Thank you! We'll confirm your order shortly.",
+    "confirm_whatsapp_text": "We opened WhatsApp with your order summary. Eli's Food will confirm availability, delivery fee, and payment instructions.",
+    "ready_time_text": "Estimated ready time: 25 — 45 minutes."
+  },
+  "whatsapp": {
+    "button_label": "Chat with Eli's Food",
+    "chat_message": "Hello Eli's Food, I'd like to place an order.",
+    "preorder_message": "Hello Eli's Food, I would like to place a pre-order for when you open.",
+    "order_intro": "Hello Eli's Food, I would like to place an order.",
+    "order_outro": "Please confirm availability, final delivery fee and payment instructions."
+  },
+  "seo": {
+    "title": "Eli's Food | Tasty Menu Everyday",
+    "description": "Order freshly fried turkey, fish, shrimp, marinated meats and frozen products from Eli's Food. Fast delivery in Accra and Tema.",
+    "keywords": ["Eli's Food", "fried turkey", "Ghana food", "food delivery", "marinated meat", "frozen seafood"],
+    "image": ""
+  }
+}

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Support\MoneyInput;
 use App\Models\StoreSetting;
 use App\Services\SmsOnlineGhService;
 use BackedEnum;
@@ -54,7 +55,8 @@ class ManageStoreSettings extends Page
             'social_tiktok' => StoreSetting::get('social_tiktok', ''),
             'hours_open' => StoreSetting::get('hours_open', '10:00'),
             'hours_close' => StoreSetting::get('hours_close', '21:00'),
-            'packaging_fee' => ((int) StoreSetting::get('packaging_fee', 0)) / 100,
+            'packaging_fee' => (int) StoreSetting::get('packaging_fee', 0),
+            'free_delivery_min' => (int) StoreSetting::get('free_delivery_min', 0),
             'is_open' => filter_var(StoreSetting::get('is_open', 'true'), FILTER_VALIDATE_BOOLEAN),
             'payment_methods' => json_decode(StoreSetting::get('payment_methods', '[]'), true) ?: ['hubtel', 'cash', 'whatsapp'],
             'pickup_location' => StoreSetting::get('pickup_location', "Eli's Food Kitchen, Accra"),
@@ -135,13 +137,14 @@ class ManageStoreSettings extends Page
                 Section::make('Store status & fees')
                     ->columns(2)
                     ->schema([
-                        \Filament\Forms\Components\TextInput::make('packaging_fee')
+                        MoneyInput::make('packaging_fee')
                             ->label('Packaging fee')
-                            ->prefix('GH₵')
-                            ->numeric()
                             ->required()
-                            ->formatStateUsing(fn (?int $state): float => ($state ?? 0) / 100)
-                            ->dehydrateStateUsing(fn (?float $state): int => (int) round(($state ?? 0) * 100)),
+                            ->helperText('Charged for every item in the cart. 0 for none.'),
+                        MoneyInput::make('free_delivery_min')
+                            ->label('Free delivery from')
+                            ->required()
+                            ->helperText('Orders of this amount or more are delivered free. 0 turns it off.'),
                         \Filament\Forms\Components\Toggle::make('is_open')
                             ->label('Open for orders')
                             ->required(),

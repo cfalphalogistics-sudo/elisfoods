@@ -15,9 +15,9 @@ class DeliveryAreaInfolist
                 TextEntry::make('name'),
                 TextEntry::make('slug'),
                 TextEntry::make('fee')
-                    ->numeric(),
+                    ->money('GHS', 100),
                 TextEntry::make('min_order')
-                    ->numeric(),
+                    ->money('GHS', 100),
                 IconEntry::make('is_active')
                     ->boolean(),
                 TextEntry::make('created_at')

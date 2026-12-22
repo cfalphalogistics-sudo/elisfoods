@@ -31,10 +31,11 @@ class CategoryForm
                     ->hint('Material Symbols icon name used by the frontend'),
                 FileUpload::make('image')
                     ->disk('public')
-                    ->label('Icon image')
+                    ->label('Photo')
+                    ->helperText('Shown in the circle on the homepage. Leave empty to use a photo of one of its products.')
                     ->image()
                     ->directory('categories')
-                    ->maxSize(1024)
+                    ->maxSize(2048)
                     ->columnSpanFull(),
                 TextInput::make('sort_order')
                     ->required()

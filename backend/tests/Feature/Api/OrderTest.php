@@ -63,7 +63,9 @@ class OrderTest extends TestCase
             'customer_name' => 'John Doe',
             // Phones are normalised to international format on save.
             'phone' => '233249875848',
-            'total' => 19500,
+            // Prices come from the database: (75 + 25 large) x 2, coleslaw 10 x 2,
+            // packaging 5 x 2, Lashibi 20. The browser's totals are ignored.
+            'total' => 25000,
         ]);
     }
 }

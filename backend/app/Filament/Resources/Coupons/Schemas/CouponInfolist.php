@@ -15,9 +15,13 @@ class CouponInfolist
                 TextEntry::make('code'),
                 TextEntry::make('type'),
                 TextEntry::make('value')
-                    ->numeric(),
+                    ->formatStateUsing(fn (int $state, $record) => match ($record->type) {
+                        'fixed' => 'GH₵ '.number_format($state / 100, 2),
+                        'percent' => $state.'%',
+                        default => 'Free delivery',
+                    }),
                 TextEntry::make('min_order')
-                    ->numeric(),
+                    ->money('GHS', 100),
                 TextEntry::make('usage_limit')
                     ->numeric()
                     ->placeholder('-'),

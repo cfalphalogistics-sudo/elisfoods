@@ -64,9 +64,16 @@ class ProductInfolist
                         TextEntry::make('long_description')
                             ->placeholder('-')
                             ->columnSpanFull(),
-                        TextEntry::make('options')
-                            ->placeholder('-')
-                            ->columnSpanFull(),
+                        TextEntry::make('sizes')
+                            ->state(fn ($record) => collect($record->options['sizes'] ?? [])
+                                ->map(fn ($size) => $size['label'].' (+GH₵ '.number_format(($size['price'] ?? 0) / 100, 2).')')
+                                ->all())
+                            ->badge()
+                            ->placeholder('-'),
+                        TextEntry::make('options.spiceLevels')
+                            ->label('Spice levels')
+                            ->badge()
+                            ->placeholder('-'),
                     ]),
 
                 Section::make('Add-ons')
